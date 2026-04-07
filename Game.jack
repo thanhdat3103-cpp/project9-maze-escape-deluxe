@@ -1,0 +1,371 @@
+class Game {
+    field Maze maze;
+    field Player player;
+    field int level;
+    field int totalSteps;
+    field int levelSteps;
+
+    constructor Game new() {
+        let maze = null;
+        let player = null;
+        let level = 1;
+        let totalSteps = 0;
+        let levelSteps = 0;
+        return this;
+    }
+
+    method void clearTextLine(int row) {
+        do Output.moveCursor(row, 0);
+        do Output.printString("                                                                ");
+        return;
+    }
+
+    method void clearStatusLine() {
+        do Output.moveCursor(2, 0);
+        do Output.printString("                                ");
+        return;
+    }
+
+    method void waitForKeyRelease() {
+        while (~(Keyboard.keyPressed() = 0)) {
+            do Sys.wait(5);
+        }
+        do Sys.wait(5);
+        return;
+    }
+
+    method void waitForAnyKey() {
+        while (Keyboard.keyPressed() = 0) {
+            do Sys.wait(10);
+        }
+        do waitForKeyRelease();
+        return;
+    }
+
+    method void drawPlayHud() {
+        do clearTextLine(0);
+        do clearTextLine(1);
+        do clearTextLine(2);
+
+        do Output.moveCursor(0, 20);
+        do Output.printString("MAZE ESCAPE DELUXE");
+
+        do Output.moveCursor(1, 0);
+        do Output.printString("Arrows move   R restart   Q quit");
+
+        do updateStepHud();
+        return;
+    }
+
+    method void updateStepHud() {
+        do clearStatusLine();
+
+        do Output.moveCursor(2, 0);
+        do Output.printString("L");
+        do Output.printInt(level);
+        do Output.printString("  S:");
+        do Output.printInt(levelSteps);
+        do Output.printString("  T:");
+        do Output.printInt(totalSteps + levelSteps);
+
+        return;
+    }
+
+    method void setupLevel(int requestedLevel) {
+        if (~(maze = null)) {
+            do maze.dispose();
+        }
+
+        if (~(player = null)) {
+            do player.dispose();
+        }
+
+        let level = requestedLevel;
+        let maze = Maze.new(requestedLevel);
+        let player = Player.new(maze.getStartRow(), maze.getStartCol(), maze.getX0(), maze.getY0(), maze.getTileSize());
+        let levelSteps = 0;
+
+        do Screen.clearScreen();
+        do maze.draw();
+        do player.draw();
+        do drawPlayHud();
+
+        return;
+    }
+
+    method void tryMove(int newRow, int newCol) {
+        var int oldRow;
+        var int oldCol;
+
+        let oldRow = player.getRow();
+        let oldCol = player.getCol();
+
+        if (~maze.isWall(newRow, newCol)) {
+            do maze.drawCell(oldRow, oldCol);
+            do player.moveTo(newRow, newCol);
+            do player.draw();
+
+            let levelSteps = levelSteps + 1;
+            do updateStepHud();
+        }
+
+        return;
+    }
+
+    method void drawTitleArt() {
+        do Screen.setColor(true);
+        do Screen.drawRectangle(20, 20, 491, 235);
+
+        do Screen.setColor(false);
+        do Screen.drawRectangle(24, 24, 487, 231);
+
+        do Screen.setColor(true);
+
+        do Screen.drawRectangle(90, 140, 430, 148);
+        do Screen.drawRectangle(90, 140, 98, 208);
+        do Screen.drawRectangle(90, 200, 430, 208);
+        do Screen.drawRectangle(422, 140, 430, 208);
+
+        do Screen.drawRectangle(130, 166, 392, 174);
+        do Screen.drawRectangle(130, 166, 138, 192);
+        do Screen.drawRectangle(182, 192, 350, 200);
+        do Screen.drawRectangle(350, 166, 358, 200);
+
+        do Screen.drawRectangle(382, 176, 394, 188);
+        do Screen.setColor(false);
+        do Screen.drawRectangle(385, 179, 391, 185);
+
+        return;
+    }
+
+    method int titleScreen() {
+        var char key;
+
+        do Screen.clearScreen();
+        do drawTitleArt();
+
+        do Output.moveCursor(2, 20);
+        do Output.printString("MAZE ESCAPE DELUXE");
+
+        do Output.moveCursor(4, 6);
+        do Output.printString("A polished Project 9 maze game written in Jack.");
+
+        do Output.moveCursor(6, 8);
+        do Output.printString("Reach the portal and clear two handcrafted levels.");
+
+        do Output.moveCursor(8, 14);
+        do Output.printString("Arrow keys move");
+
+        do Output.moveCursor(9, 14);
+        do Output.printString("R restarts the level");
+
+        do Output.moveCursor(10, 14);
+        do Output.printString("Q quits the game");
+
+        do Output.moveCursor(14, 21);
+        do Output.printString("Press S to start");
+
+        do Output.moveCursor(15, 22);
+        do Output.printString("Press Q to exit");
+
+        while (true) {
+            let key = Keyboard.keyPressed();
+
+            if ((key = 83) | (key = 115)) {
+                do waitForKeyRelease();
+                return 1;
+            }
+
+            if ((key = 81) | (key = 113)) {
+                do waitForKeyRelease();
+                return 0;
+            }
+
+            do Sys.wait(10);
+        }
+
+        return 0;
+    }
+
+    method void showLevelClear(int completedLevel) {
+        do Screen.clearScreen();
+
+        do Screen.setColor(true);
+        do Screen.drawRectangle(40, 40, 470, 210);
+
+        do Screen.setColor(false);
+        do Screen.drawRectangle(46, 46, 464, 204);
+
+        do Output.moveCursor(4, 20);
+        do Output.printString("LEVEL ");
+        do Output.printInt(completedLevel);
+        do Output.printString(" CLEARED!");
+
+        do Output.moveCursor(8, 16);
+        do Output.printString("Level steps: ");
+        do Output.printInt(levelSteps);
+
+        do Output.moveCursor(10, 16);
+        do Output.printString("Total steps so far: ");
+        do Output.printInt(totalSteps);
+
+        do Output.moveCursor(14, 10);
+        do Output.printString("Press any key to continue.");
+
+        do waitForAnyKey();
+        return;
+    }
+
+    method void showFinalWin() {
+        do Screen.clearScreen();
+
+        do Screen.setColor(true);
+        do Screen.drawCircle(256, 90, 28);
+        do Screen.drawRectangle(238, 108, 274, 150);
+        do Screen.drawRectangle(228, 150, 284, 160);
+        do Screen.drawRectangle(246, 160, 266, 190);
+        do Screen.drawRectangle(236, 190, 276, 200);
+
+        do Screen.setColor(false);
+        do Screen.drawRectangle(246, 82, 266, 102);
+
+        do Output.moveCursor(3, 21);
+        do Output.printString("VICTORY!");
+
+        do Output.moveCursor(7, 12);
+        do Output.printString("You cleared all levels of Maze Escape Deluxe.");
+
+        do Output.moveCursor(10, 19);
+        do Output.printString("Final total steps: ");
+        do Output.printInt(totalSteps);
+
+        do Output.moveCursor(14, 12);
+        do Output.printString("Great screenshot screen for submission.");
+
+        do Output.moveCursor(16, 16);
+        do Output.printString("Press any key to finish.");
+
+        do waitForAnyKey();
+        return;
+    }
+
+    method void showGoodbye() {
+        do Screen.clearScreen();
+
+        do Output.moveCursor(8, 22);
+        do Output.printString("Thanks for playing!");
+
+        do Output.moveCursor(11, 14);
+        do Output.printString("Maze Escape Deluxe has ended.");
+
+        do Output.moveCursor(14, 10);
+        do Output.printString("You can now capture screenshots or close the VM.");
+
+        return;
+    }
+
+    method int playLevel(int requestedLevel) {
+        var char key;
+        var int targetRow;
+        var int targetCol;
+
+        do setupLevel(requestedLevel);
+
+        while (true) {
+            let key = Keyboard.keyPressed();
+
+            if (key = 0) {
+                do Sys.wait(5);
+            }
+            else {
+                let targetRow = player.getRow();
+                let targetCol = player.getCol();
+
+                if (key = 130) {
+                    let targetCol = targetCol - 1;
+                    do tryMove(targetRow, targetCol);
+                }
+                else {
+                    if (key = 132) {
+                        let targetCol = targetCol + 1;
+                        do tryMove(targetRow, targetCol);
+                    }
+                    else {
+                        if (key = 131) {
+                            let targetRow = targetRow - 1;
+                            do tryMove(targetRow, targetCol);
+                        }
+                        else {
+                            if (key = 133) {
+                                let targetRow = targetRow + 1;
+                                do tryMove(targetRow, targetCol);
+                            }
+                            else {
+                                if ((key = 82) | (key = 114)) {
+                                    do waitForKeyRelease();
+                                    return 2;
+                                }
+                                else {
+                                    if ((key = 81) | (key = 113)) {
+                                        do waitForKeyRelease();
+                                        return 0;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                do waitForKeyRelease();
+
+                if (maze.isExit(player.getRow(), player.getCol())) {
+                    return 1;
+                }
+            }
+        }
+
+        return 0;
+    }
+
+    method void run() {
+        var int menuChoice;
+        var int result;
+
+        let menuChoice = titleScreen();
+
+        if (menuChoice = 0) {
+            do showGoodbye();
+            return;
+        }
+
+        let level = 1;
+        let totalSteps = 0;
+
+        while (level < 3) {
+            let result = playLevel(level);
+
+            if (result = 0) {
+                do showGoodbye();
+                return;
+            }
+
+            if (result = 1) {
+                let totalSteps = totalSteps + levelSteps;
+
+                if (level < 2) {
+                    do showLevelClear(level);
+                    let level = level + 1;
+                }
+                else {
+                    do showFinalWin();
+                    return;
+                }
+            }
+
+            if (result = 2) {
+            }
+        }
+
+        return;
+    }
+}

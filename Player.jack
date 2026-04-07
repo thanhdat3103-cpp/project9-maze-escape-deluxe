@@ -1,0 +1,55 @@
+class Player {
+    field int row;
+    field int col;
+    field int x0;
+    field int y0;
+    field int tileSize;
+
+    constructor Player new(int startRow, int startCol, int baseX, int baseY, int size) {
+        let row = startRow;
+        let col = startCol;
+        let x0 = baseX;
+        let y0 = baseY;
+        let tileSize = size;
+        return this;
+    }
+
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    method int getRow() {
+        return row;
+    }
+
+    method int getCol() {
+        return col;
+    }
+
+    method void moveTo(int newRow, int newCol) {
+        let row = newRow;
+        let col = newCol;
+        return;
+    }
+
+    method void draw() {
+        var int left;
+        var int top;
+        var int right;
+        var int bottom;
+
+        let left = x0 + (col * tileSize) + 3;
+        let top = y0 + (row * tileSize) + 3;
+        let right = x0 + (col * tileSize) + tileSize - 4;
+        let bottom = y0 + (row * tileSize) + tileSize - 4;
+
+        do Screen.setColor(true);
+        do Screen.drawRectangle(left, top, right, bottom);
+
+        do Screen.setColor(false);
+        do Screen.drawRectangle(left + 4, top + 4, right - 4, bottom - 4);
+
+        return;
+    }
+}

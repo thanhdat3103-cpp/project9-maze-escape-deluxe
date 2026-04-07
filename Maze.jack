@@ -1,0 +1,175 @@
+class Maze {
+    field int level;
+    field int rows;
+    field int cols;
+    field int tileSize;
+    field int x0;
+    field int y0;
+    field int startRow;
+    field int startCol;
+    field int exitRow;
+    field int exitCol;
+
+    constructor Maze new(int requestedLevel) {
+        let level = requestedLevel;
+        let rows = 10;
+        let cols = 20;
+        let tileSize = 20;
+        let x0 = 56;
+        let y0 = 56;
+
+        do configure();
+        return this;
+    }
+
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    method void configure() {
+        if (level = 1) {
+            let startRow = 1;
+            let startCol = 1;
+            let exitRow = 7;
+            let exitCol = 18;
+        }
+        else {
+            let startRow = 8;
+            let startCol = 1;
+            let exitRow = 1;
+            let exitCol = 18;
+        }
+        return;
+    }
+
+    method int getStartRow() {
+        return startRow;
+    }
+
+    method int getStartCol() {
+        return startCol;
+    }
+
+    method int getExitRow() {
+        return exitRow;
+    }
+
+    method int getExitCol() {
+        return exitCol;
+    }
+
+    method int getTileSize() {
+        return tileSize;
+    }
+
+    method int getX0() {
+        return x0;
+    }
+
+    method int getY0() {
+        return y0;
+    }
+
+    method boolean isExit(int row, int col) {
+        if ((row = exitRow) & (col = exitCol)) {
+            return true;
+        }
+        return false;
+    }
+
+    method boolean wallLevel1(int row, int col) {
+        if ((row = 2) & (col > 0) & (col < 19) & (~(col = 17))) {
+            return true;
+        }
+        if ((row = 4) & (col > 0) & (col < 19) & (~(col = 2))) {
+            return true;
+        }
+        if ((row = 6) & (col > 0) & (col < 19) & (~(col = 17))) {
+            return true;
+        }
+        if ((row = 8) & (col > 0) & (col < 19) & (~(col = 2))) {
+            return true;
+        }
+        return false;
+    }
+
+    method boolean wallLevel2(int row, int col) {
+        if ((col = 3) & (row > 0) & (row < 9) & (~(row = 7))) {
+            return true;
+        }
+        if ((col = 6) & (row > 0) & (row < 9) & (~(row = 2))) {
+            return true;
+        }
+        if ((col = 9) & (row > 0) & (row < 9) & (~(row = 7))) {
+            return true;
+        }
+        if ((col = 12) & (row > 0) & (row < 9) & (~(row = 2))) {
+            return true;
+        }
+        if ((col = 15) & (row > 0) & (row < 9) & (~(row = 7))) {
+            return true;
+        }
+        return false;
+    }
+
+    method boolean isWall(int row, int col) {
+        if ((row = 0) | (row = 9) | (col = 0) | (col = 19)) {
+            return true;
+        }
+
+        if (level = 1) {
+            return wallLevel1(row, col);
+        }
+
+        return wallLevel2(row, col);
+    }
+
+    method void drawCell(int row, int col) {
+        var int left;
+        var int top;
+        var int right;
+        var int bottom;
+
+        let left = x0 + (col * tileSize);
+        let top = y0 + (row * tileSize);
+        let right = left + tileSize - 1;
+        let bottom = top + tileSize - 1;
+
+        if (isWall(row, col)) {
+            do Screen.setColor(true);
+            do Screen.drawRectangle(left, top, right, bottom);
+        }
+        else {
+            do Screen.setColor(false);
+            do Screen.drawRectangle(left, top, right, bottom);
+
+            if (isExit(row, col)) {
+                do Screen.setColor(true);
+                do Screen.drawRectangle(left + 4, top + 4, right - 4, bottom - 4);
+
+                do Screen.setColor(false);
+                do Screen.drawRectangle(left + 7, top + 7, right - 7, bottom - 7);
+            }
+        }
+
+        return;
+    }
+
+    method void draw() {
+        var int r;
+        var int c;
+
+        let r = 0;
+        while (r < rows) {
+            let c = 0;
+            while (c < cols) {
+                do drawCell(r, c);
+                let c = c + 1;
+            }
+            let r = r + 1;
+        }
+
+        return;
+    }
+}

@@ -1,0 +1,511 @@
+function Maze.new 0
+push constant 10
+call Memory.alloc 1
+pop pointer 0
+push argument 0
+pop this 0
+push constant 10
+pop this 1
+push constant 20
+pop this 2
+push constant 20
+pop this 3
+push constant 56
+pop this 4
+push constant 56
+pop this 5
+push pointer 0
+call Maze.configure 1
+pop temp 0
+push pointer 0
+return
+function Maze.dispose 0
+push argument 0
+pop pointer 0
+push pointer 0
+call Memory.deAlloc 1
+pop temp 0
+push constant 0
+return
+function Maze.configure 0
+push argument 0
+pop pointer 0
+push this 0
+push constant 1
+eq
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 1
+pop this 6
+push constant 1
+pop this 7
+push constant 7
+pop this 8
+push constant 18
+pop this 9
+goto IF_END0
+label IF_FALSE0
+push constant 8
+pop this 6
+push constant 1
+pop this 7
+push constant 1
+pop this 8
+push constant 18
+pop this 9
+label IF_END0
+push constant 0
+return
+function Maze.getStartRow 0
+push argument 0
+pop pointer 0
+push this 6
+return
+function Maze.getStartCol 0
+push argument 0
+pop pointer 0
+push this 7
+return
+function Maze.getExitRow 0
+push argument 0
+pop pointer 0
+push this 8
+return
+function Maze.getExitCol 0
+push argument 0
+pop pointer 0
+push this 9
+return
+function Maze.getTileSize 0
+push argument 0
+pop pointer 0
+push this 3
+return
+function Maze.getX0 0
+push argument 0
+pop pointer 0
+push this 4
+return
+function Maze.getY0 0
+push argument 0
+pop pointer 0
+push this 5
+return
+function Maze.isExit 0
+push argument 0
+pop pointer 0
+push argument 1
+push this 8
+eq
+push argument 2
+push this 9
+eq
+and
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+not
+return
+label IF_FALSE0
+push constant 0
+return
+function Maze.wallLevel1 0
+push argument 0
+pop pointer 0
+push argument 1
+push constant 2
+eq
+push argument 2
+push constant 0
+gt
+and
+push argument 2
+push constant 19
+lt
+and
+push argument 2
+push constant 17
+eq
+not
+and
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+not
+return
+label IF_FALSE0
+push argument 1
+push constant 4
+eq
+push argument 2
+push constant 0
+gt
+and
+push argument 2
+push constant 19
+lt
+and
+push argument 2
+push constant 2
+eq
+not
+and
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push constant 0
+not
+return
+label IF_FALSE1
+push argument 1
+push constant 6
+eq
+push argument 2
+push constant 0
+gt
+and
+push argument 2
+push constant 19
+lt
+and
+push argument 2
+push constant 17
+eq
+not
+and
+if-goto IF_TRUE2
+goto IF_FALSE2
+label IF_TRUE2
+push constant 0
+not
+return
+label IF_FALSE2
+push argument 1
+push constant 8
+eq
+push argument 2
+push constant 0
+gt
+and
+push argument 2
+push constant 19
+lt
+and
+push argument 2
+push constant 2
+eq
+not
+and
+if-goto IF_TRUE3
+goto IF_FALSE3
+label IF_TRUE3
+push constant 0
+not
+return
+label IF_FALSE3
+push constant 0
+return
+function Maze.wallLevel2 0
+push argument 0
+pop pointer 0
+push argument 2
+push constant 3
+eq
+push argument 1
+push constant 0
+gt
+and
+push argument 1
+push constant 9
+lt
+and
+push argument 1
+push constant 7
+eq
+not
+and
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+not
+return
+label IF_FALSE0
+push argument 2
+push constant 6
+eq
+push argument 1
+push constant 0
+gt
+and
+push argument 1
+push constant 9
+lt
+and
+push argument 1
+push constant 2
+eq
+not
+and
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push constant 0
+not
+return
+label IF_FALSE1
+push argument 2
+push constant 9
+eq
+push argument 1
+push constant 0
+gt
+and
+push argument 1
+push constant 9
+lt
+and
+push argument 1
+push constant 7
+eq
+not
+and
+if-goto IF_TRUE2
+goto IF_FALSE2
+label IF_TRUE2
+push constant 0
+not
+return
+label IF_FALSE2
+push argument 2
+push constant 12
+eq
+push argument 1
+push constant 0
+gt
+and
+push argument 1
+push constant 9
+lt
+and
+push argument 1
+push constant 2
+eq
+not
+and
+if-goto IF_TRUE3
+goto IF_FALSE3
+label IF_TRUE3
+push constant 0
+not
+return
+label IF_FALSE3
+push argument 2
+push constant 15
+eq
+push argument 1
+push constant 0
+gt
+and
+push argument 1
+push constant 9
+lt
+and
+push argument 1
+push constant 7
+eq
+not
+and
+if-goto IF_TRUE4
+goto IF_FALSE4
+label IF_TRUE4
+push constant 0
+not
+return
+label IF_FALSE4
+push constant 0
+return
+function Maze.isWall 0
+push argument 0
+pop pointer 0
+push argument 1
+push constant 0
+eq
+push argument 1
+push constant 9
+eq
+or
+push argument 2
+push constant 0
+eq
+or
+push argument 2
+push constant 19
+eq
+or
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+not
+return
+label IF_FALSE0
+push this 0
+push constant 1
+eq
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push pointer 0
+push argument 1
+push argument 2
+call Maze.wallLevel1 3
+return
+label IF_FALSE1
+push pointer 0
+push argument 1
+push argument 2
+call Maze.wallLevel2 3
+return
+function Maze.drawCell 4
+push argument 0
+pop pointer 0
+push this 4
+push argument 2
+push this 3
+call Math.multiply 2
+add
+pop local 0
+push this 5
+push argument 1
+push this 3
+call Math.multiply 2
+add
+pop local 1
+push local 0
+push this 3
+add
+push constant 1
+sub
+pop local 2
+push local 1
+push this 3
+add
+push constant 1
+sub
+pop local 3
+push pointer 0
+push argument 1
+push argument 2
+call Maze.isWall 3
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+not
+call Screen.setColor 1
+pop temp 0
+push local 0
+push local 1
+push local 2
+push local 3
+call Screen.drawRectangle 4
+pop temp 0
+goto IF_END0
+label IF_FALSE0
+push constant 0
+call Screen.setColor 1
+pop temp 0
+push local 0
+push local 1
+push local 2
+push local 3
+call Screen.drawRectangle 4
+pop temp 0
+push pointer 0
+push argument 1
+push argument 2
+call Maze.isExit 3
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push constant 0
+not
+call Screen.setColor 1
+pop temp 0
+push local 0
+push constant 4
+add
+push local 1
+push constant 4
+add
+push local 2
+push constant 4
+sub
+push local 3
+push constant 4
+sub
+call Screen.drawRectangle 4
+pop temp 0
+push constant 0
+call Screen.setColor 1
+pop temp 0
+push local 0
+push constant 7
+add
+push local 1
+push constant 7
+add
+push local 2
+push constant 7
+sub
+push local 3
+push constant 7
+sub
+call Screen.drawRectangle 4
+pop temp 0
+label IF_FALSE1
+label IF_END0
+push constant 0
+return
+function Maze.draw 2
+push argument 0
+pop pointer 0
+push constant 0
+pop local 0
+label WHILE_EXP0
+push local 0
+push this 1
+lt
+not
+if-goto WHILE_END0
+push constant 0
+pop local 1
+label WHILE_EXP1
+push local 1
+push this 2
+lt
+not
+if-goto WHILE_END1
+push pointer 0
+push local 0
+push local 1
+call Maze.drawCell 3
+pop temp 0
+push local 1
+push constant 1
+add
+pop local 1
+goto WHILE_EXP1
+label WHILE_END1
+push local 0
+push constant 1
+add
+pop local 0
+goto WHILE_EXP0
+label WHILE_END0
+push constant 0
+return
